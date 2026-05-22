@@ -1,8 +1,11 @@
-import { createPreview } from 'bare-media/worker/media'
+import { image } from 'bare-media'
+
+const MIMETYPE = 'image/webp'
 
 export default async function createPreviewImage (filePath) {
-  const result = await createPreview({ path: filePath, maxHeight: 256, maxWidth: 256 })
-  const base64 = result.preview.buffer.toString('base64')
-  const mimeType = result.preview.metadata.mimetype
-  return `data:${mimeType};base64,${base64}`
+  const buffer = await image(filePath)
+    .decode()
+    .resize({ maxWidth: 256, maxHeight: 256 })
+    .encode({ mimetype: MIMETYPE })
+  return `data:${MIMETYPE};base64,${buffer.toString('base64')}`
 }

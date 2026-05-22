@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "offset": 0,
+  "schema": [
+    {
+      "id": 0,
+      "name": "@basic-file-sharing/add-writer",
+      "requestType": "@basic-file-sharing/writer",
+      "version": 1
+    },
+    {
+      "id": 1,
+      "name": "@basic-file-sharing/add-invite",
+      "requestType": "@basic-file-sharing/invite",
+      "version": 1
+    },
+    {
+      "id": 2,
+      "name": "@basic-file-sharing/add-drive",
+      "requestType": "@basic-file-sharing/drive",
+      "version": 1
+    }
+  ]
+}

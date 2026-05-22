@@ -1,0 +1,16 @@
+# deps
+node_modules
+
+# build artifacts (esbuild + tailwind output to renderer/build/, legacy build/, root output.css)
+build
+renderer/build
+output.css
+
+# electron-forge installer output
+out
+
+# macOS metadata
+.DS_Store
+
+# tooling
+.claude

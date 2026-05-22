@@ -18,7 +18,8 @@ npm run build
 npm start -- --storage /tmp/user1 --name user1
 
 # user2: join room (separate terminal)
-npm start -- --storage /tmp/user2 --name user2 --invite <invite>
+npm start -- --storage /tmp/user2 --name user2 --invite  yryutwfhpde3t9shfy5co4m4zz7zqja44c1zh9kybcq44ks1z51b4f8onuxxzmo1i6pc6nzxtratggectminxufz8u8sbriitszoa6zt3h
+ <invite>
 ```
 
 Drag-and-drop video files into the window to share them. Each video is served from a

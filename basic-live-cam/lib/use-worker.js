@@ -11,11 +11,13 @@ stream.pause()
 
 export default function useWorker () {
   const [invite, setInvite] = useState('')
+  const [role, setRole] = useState(null)
   const [videos, setVideos] = useState([])
   const [messages, setMessages] = useState([])
 
   useEffect(() => {
     rpc.onInvite((data) => setInvite(data))
+    rpc.onRole((data) => setRole(data))
     rpc.onVideos((data) => setVideos(data))
     rpc.onMessages((data) => setMessages(data))
     stream.resume()
@@ -24,8 +26,10 @@ export default function useWorker () {
 
   return {
     invite,
+    role,
     videos,
     messages,
-    addMessage: (message) => rpc.addMessage(message)
+    addMessage: (message) => rpc.addMessage(message),
+    addFragment: (data) => rpc.addFragment({ data })
   }
 }

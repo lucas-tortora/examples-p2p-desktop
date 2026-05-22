@@ -28,9 +28,11 @@ stream.resume()
 
 const invite = await workerTask.room.getInvite()
 rpc.invite(invite)
+rpc.role(cmd.flags.invite ? 'viewer' : 'creator')
 
 console.log(`Storage: ${storage}`)
 console.log(`Name: ${workerTask.name}`)
+console.log(`Role: ${cmd.flags.invite ? 'viewer' : 'creator'}`)
 console.log(`Invite: ${invite}`)
 
 Bare.IPC.on('end', () => workerTask.close())

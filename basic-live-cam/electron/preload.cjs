@@ -1,10 +1,11 @@
-const { contextBridge, ipcRenderer, webUtils } = require('electron')
+const { contextBridge, ipcRenderer, webUtils, clipboard } = require('electron')
 
 contextBridge.exposeInMainWorld('bridge', {
   pkg () {
     return ipcRenderer.sendSync('pkg')
   },
   getPathForFile: (file) => webUtils.getPathForFile(file),
+  writeClipboard: (text) => clipboard.writeText(text),
   applyUpdate: () => ipcRenderer.invoke('pear:applyUpdate'),
   appAfterUpdate: () => ipcRenderer.invoke('app:afterUpdate'),
   onPearEvent: (name, listener) => {

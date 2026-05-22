@@ -1,14 +1,11 @@
 import Autobase from 'autobase'
 import b4a from 'b4a'
-import ffmpeg from 'bare-ffmpeg'
 import BlindPairing from 'blind-pairing'
-import { spawn } from 'child_process'
 import Hyperblobs from 'hyperblobs'
 import BlobServer from 'hypercore-blob-server'
 import idEnc from 'hypercore-id-encoding'
 import HyperDB from 'hyperdb'
 import ReadyResource from 'ready-resource'
-import { isLinux, isWindows } from 'which-runtime'
 import z32 from 'z32'
 
 import * as LiveCamDispatch from '../spec/dispatch'
@@ -36,7 +33,6 @@ export default class LiveCamRoom extends ReadyResource {
     this.blobServer = new BlobServer(this.store.session())
     this.blobsCores = {}
 
-    this.ffmpeg = null
     this.fragIdx = 0
   }
 
@@ -99,12 +95,9 @@ export default class LiveCamRoom extends ReadyResource {
 
     await this.blobs.ready()
     await this.blobServer.listen()
-
-    if (!this.invite) this._startLiveCam()
   }
 
   async _close () {
-    this.ffmpeg?.kill('SIGKILL')
     await this.blobServer.close()
     await this.blobs.close()
     await this.pairMember?.close()
@@ -193,71 +186,7 @@ export default class LiveCamRoom extends ReadyResource {
     }).sort((a, b) => a.info.fragIdx - b.info.fragIdx)
   }
 
-  async _startLiveCam () {
-    let FF_INPUT = [
-      '-f', 'avfoundation',
-      '-framerate', '30',
-      '-i', '0'
-    ]
-    if (isLinux) {
-      FF_INPUT = [
-        '-f', 'v4l2',
-        '-framerate', '30',
-        '-i', '/dev/video0'
-      ]
-    } else if (isWindows) {
-      FF_INPUT = [
-        '-f', 'dshow',
-        '-framerate', '30',
-        '-i', 'video=Integrated Camera' // adjust device name
-      ]
-    }
-    const FF_OUTPUT = [
-      '-c:v', 'libx264',
-      '-preset', 'ultrafast',
-      '-tune', 'zerolatency',
-      '-movflags', 'frag_keyframe+empty_moov+default_base_moof',
-      '-g', '60',
-      '-f', 'mp4',
-      'pipe:1'
-    ]
-    const FF_ARGS = [...FF_INPUT, ...FF_OUTPUT]
-
-    let ffmpegProc, ffmpegStdout
-    try {
-      const res = await this._runBareFFmpeg()
-      ffmpegProc = res.ffmpegProc
-      ffmpegStdout = res.ffmpegStdout
-    } catch (err) {
-      console.error('Failed to run with bare-ffmpeg, fallback to spawn ffmpeg', err)
-      ffmpegProc = spawn('ffmpeg', FF_ARGS, { stdio: ['ignore', 'pipe', 'inherit'] })
-      ffmpegStdout = ffmpegProc.stdout
-      this.ffmpeg = ffmpegProc
-    }
-
-    let buffer = Buffer.alloc(0)
-    ffmpegStdout.on('data', async (chunk) => {
-      buffer = Buffer.concat([buffer, chunk])
-      let idx
-      while ((idx = buffer.indexOf('moof', 4)) !== -1) {
-        if (idx !== 0) {
-          const frag = buffer.subarray(0, idx)
-          buffer = buffer.subarray(idx)
-          await this._onNewFragment(frag)
-        }
-      }
-    })
-    ffmpegStdout.on('end', async () => {
-      if (buffer.length) await this._onNewFragment(buffer)
-    })
-  }
-
-  async _runBareFFmpeg () {
-    console.log(ffmpeg)
-    throw new Error('TODO')
-  }
-
-  async _onNewFragment (frag) {
+  async addFragment (frag) {
     const ws = this.blobs.createWriteStream()
     ws.write(frag)
     ws.end()
@@ -269,6 +198,7 @@ export default class LiveCamRoom extends ReadyResource {
     await this.base.append(
       LiveCamDispatch.encode('@basic-live-cam/add-video', { id, blob, info: { fragIdx: this.fragIdx } })
     )
+    if (this.fragIdx % 30 === 0) console.log('[live-cam] fragments uploaded: ' + (this.fragIdx + 1))
     this.fragIdx += 1
   }
 }

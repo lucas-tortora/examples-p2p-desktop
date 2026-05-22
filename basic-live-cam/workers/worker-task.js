@@ -35,6 +35,9 @@ export default class Worker extends ReadyResource {
     this.rpc.onAddMessage(async (data) => {
       await this.room.addMessage(data, { name: this.name, at: Date.now() })
     })
+    this.rpc.onAddFragment(async ({ data }) => {
+      await this.room.addFragment(data)
+    })
     await this.debounceVideos()
     await this.debounceMessages()
   }

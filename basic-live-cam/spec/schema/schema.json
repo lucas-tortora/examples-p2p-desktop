@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "schema": [
     {
       "name": "writer",
@@ -108,6 +108,20 @@
       "namespace": "basic-live-cam",
       "array": true,
       "type": "@basic-live-cam/message"
+    },
+    {
+      "name": "fragment",
+      "namespace": "basic-live-cam",
+      "compact": false,
+      "flagsPosition": -1,
+      "fields": [
+        {
+          "name": "data",
+          "required": true,
+          "type": "buffer",
+          "version": 2
+        }
+      ]
     }
   ]
 }

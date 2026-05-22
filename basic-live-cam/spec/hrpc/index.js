@@ -13,7 +13,11 @@ const methods = new Map([
   ['@basic-live-cam/messages', 2],
   [2, '@basic-live-cam/messages'],
   ['@basic-live-cam/add-message', 3],
-  [3, '@basic-live-cam/add-message']
+  [3, '@basic-live-cam/add-message'],
+  ['@basic-live-cam/role', 4],
+  [4, '@basic-live-cam/role'],
+  ['@basic-live-cam/add-fragment', 5],
+  [5, '@basic-live-cam/add-fragment']
 ])
 
 class HRPC {
@@ -24,7 +28,9 @@ class HRPC {
       ['@basic-live-cam/invite', c.string],
       ['@basic-live-cam/videos', getEncoding('@basic-live-cam/videos')],
       ['@basic-live-cam/messages', getEncoding('@basic-live-cam/messages')],
-      ['@basic-live-cam/add-message', c.string]
+      ['@basic-live-cam/add-message', c.string],
+      ['@basic-live-cam/role', c.string],
+      ['@basic-live-cam/add-fragment', getEncoding('@basic-live-cam/fragment')]
     ])
     this._responseEncodings = new Map([
     ])
@@ -140,6 +146,14 @@ class HRPC {
     return this._callSync('@basic-live-cam/add-message', args)
   }
 
+  role(args) {
+    return this._callSync('@basic-live-cam/role', args)
+  }
+
+  addFragment(args) {
+    return this._callSync('@basic-live-cam/add-fragment', args)
+  }
+
   onInvite(responseFn) {
     this._handlers['@basic-live-cam/invite'] = responseFn
   }
@@ -154,6 +168,14 @@ class HRPC {
 
   onAddMessage(responseFn) {
     this._handlers['@basic-live-cam/add-message'] = responseFn
+  }
+
+  onRole(responseFn) {
+    this._handlers['@basic-live-cam/role'] = responseFn
+  }
+
+  onAddFragment(responseFn) {
+    this._handlers['@basic-live-cam/add-fragment'] = responseFn
   }
 
   _requestIsStream(command) {
@@ -173,7 +195,9 @@ class HRPC {
       '@basic-live-cam/invite',
       '@basic-live-cam/videos',
       '@basic-live-cam/messages',
-      '@basic-live-cam/add-message'
+      '@basic-live-cam/add-message',
+      '@basic-live-cam/role',
+      '@basic-live-cam/add-fragment'
     ].includes(command)
   }
 }

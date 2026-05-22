@@ -51,6 +51,12 @@ schema.register({
   array: true,
   type: '@basic-live-cam/message'
 })
+schema.register({
+  name: 'fragment',
+  fields: [
+    { name: 'data', type: 'buffer', required: true }
+  ]
+})
 Hyperschema.toDisk(hyperSchema)
 
 const hyperdb = HyperdbBuilder.from(SCHEMA_DIR, DB_DIR)
@@ -97,5 +103,13 @@ rpc.register({
 rpc.register({
   name: 'add-message',
   request: { name: 'string', send: true }
+})
+rpc.register({
+  name: 'role',
+  request: { name: 'string', send: true }
+})
+rpc.register({
+  name: 'add-fragment',
+  request: { name: '@basic-live-cam/fragment', send: true }
 })
 HRPC.toDisk(hrpc)
